@@ -27,3 +27,5 @@ BookReviewCBV/media/
 
 # Log files written by logging (Ch103)
 *.log
+# the logs folder, also for the rotated backups (myapp.log.1 does not end in .log)
+logs/

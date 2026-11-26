@@ -179,9 +179,17 @@ LOGGING = {
             'formatter' : 'standard'
         },
         # save in the file logs/myapp.log (only WARNING and above)
+        # RotatingFileHandler stops the file from growing forever: when myapp.log would pass maxBytes,
+        # it is renamed to myapp.log.1 (the old .1 becomes .2 and so on) and a new empty file starts.
+        # The oldest file after backupCount is deleted.
         'file' : {
-            'class' : 'logging.FileHandler',
+            'class' : 'logging.handlers.RotatingFileHandler',
             'filename' : LOG_DIR / 'myapp.log',
+            'maxBytes' : 1024 * 1024,   # about 1 MB for one file (use 500 to try the rotation quickly)
+            'backupCount' : 5,          # keep 5 old files (with 0 there is no rotation)
+            # open the file only when the first line is written. Needed on Windows: runserver runs more than
+            # one process, and a file that another process has open can not be renamed (PermissionError).
+            'delay' : True,
             'level' : 'WARNING',
             'formatter' : 'standard'
         },
