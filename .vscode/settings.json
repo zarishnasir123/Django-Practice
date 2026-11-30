@@ -1,7 +1,8 @@
 {
     "python.defaultInterpreterPath": "${workspaceFolder}/BookReviewCBV/venv/Scripts/python.exe",
     "python.analysis.extraPaths": [
-        "${workspaceFolder}/BookReviewCBV/venv/Lib/site-packages"
+        "${workspaceFolder}/BookReviewCBV/venv/Lib/site-packages",
+        "${workspaceFolder}/Ch110/venv/Lib/site-packages"
     ],
     "emmet.includeLanguages": {
         "django-html": "html"

@@ -367,6 +367,27 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
 - Silk can also time my own functions with the `@silk_profile()` decorator
 - Anyone can open `/silk/` by default, so keep it for development, or turn on `SILKY_AUTHENTICATION` and `SILKY_AUTHORISATION`. `python manage.py silk_clear_request_log` deletes the saved records
 
+### Django Silk in production (Ch110)
+
+- **Ch110:** The same Silk as Ch109, set up the way a real website needs it. There's a `blog` app with a `Post` model registered in admin, 8 dummy posts and a home page at `/`. On top of the Ch109 steps:
+  - `DEBUG = False`, with `ALLOWED_HOSTS = ['127.0.0.1', 'localhost']`
+  - with `DEBUG` off, `runserver` doesn't serve CSS, so I added WhiteNoise (as in Ch74): its middleware right after `SecurityMiddleware`, `STATIC_ROOT`, and `python manage.py collectstatic`
+  - only staff can open `/silk/`: `SILKY_AUTHENTICATION` asks for a login and `SILKY_AUTHORISATION` allows only staff users. `LOGIN_URL = '/admin/login/'` is needed because Django's default `/accounts/login/` doesn't exist here
+  - to record less and keep it small: `SILKY_INTERCEPT_PERCENT` (how many requests out of 100 are saved), `SILKY_MAX_RECORDED_REQUESTS` and `SILKY_MAX_RESPONSE_BODY_SIZE` (in bytes)
+  - `SILKY_META = True` also records how long Silk itself takes
+- **Its own database:** Silk saves to `silk_db.sqlite3`, so the recorded requests don't fill up my app's database
+  - `silk_db` is added to `DATABASES`, and a router ([db_router.py](Ch110/Ch110/db_router.py)) sends everything from the `silk` app there, like in Ch104
+  - `silk_db.sqlite3` is in `.gitignore`
+- **Profiling:** `@silk_profile(name='Home page')` on the `home` view times the function and its queries, and shows them at `/silk/profiling/`. A part of a function can be timed with `with silk_profile(name='...'):`. A profile is only saved when its request is recorded
+- To run this chapter, both databases need migrating and the static files need collecting:
+
+  ```bash
+  python manage.py migrate
+  python manage.py migrate --database=silk_db
+  python manage.py collectstatic
+  python manage.py createsuperuser
+  ```
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
@@ -409,7 +430,7 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - With many projects open in VS Code, auto-import sometimes picked a file from another chapter (`from Ch22 import student`). Check where the import comes from before pressing Enter.
 - In `urls.py`, `name='home'` needs quotes. Without quotes it's the view function, not a name.
 - Middleware runs top to bottom on the way in and bottom to top on the way out. If your middleware blocks pages, let `/admin/` through or you can't get back in to turn it off.
-- `runserver` serves CSS for you. Uvicorn and Daphne don't, so the admin looks broken until you fix static files (Ch73–Ch74).
+- `runserver` serves CSS for you. Uvicorn and Daphne don't, so the admin looks broken until you fix static files (Ch73–Ch74). With `DEBUG = False`, `runserver` doesn't serve it either (Ch110).
 - With class-based views, check which class `urls.py` calls. I wrote `get_context_data()` in my own class, but the URL used the generic `TemplateView`, so my values never showed up. The URL has to point to `views.MyClass.as_view()`.
 - A comma is easy to forget in `urls.py`: a missing one made Pylance say `"[" was not closed`. Also, options like `extra_context` go inside `as_view(...)`, not inside `path(...)`.
 - The plain `View` class has no `get_context_data()`. That method comes with `TemplateView` (or `ContextMixin`), so use one of those when you want it.
@@ -439,6 +460,8 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - With more than one database, a plain `migrate` only creates the tables in `default`. The other databases need `--database=blog_db` and `--database=product_db`, or the page says `no such table: blog_post` (Ch104).
 - In the Django shell, the line inside a `for` loop needs 4 spaces too, or it says `IndentationError`. The loop also only runs after pressing Enter on an empty `...` line, so nothing is saved before that (Ch107).
 - I pasted the debug toolbar's `urls.py` snippet over my own. The `# Existing URLs` line in it only stands for the URLs you already have, so I lost the `admin/` path and `/admin/` showed "Page not found" (Ch108).
+- Silk showed almost nothing in Ch110 because `SILKY_INTERCEPT_PERCENT = 10` records only about 1 request in 10. While testing, set it to 100 (Ch110).
+- Pylance said `Import "silk.profiling.profiler" could not be resolved` although the code ran. VS Code was looking at another chapter's `venv`, so select this chapter's interpreter, or add its `site-packages` to `python.analysis.extraPaths` (Ch110).
 - In the earlier chapters I pushed `db.sqlite3` too. That was fine here because it only had practice data (dummy students and test users), but in a real project the database holds real users, so I stopped and added it to `.gitignore`. Do the same with `.env` files from day one.
 
 ## What I'm learning next
