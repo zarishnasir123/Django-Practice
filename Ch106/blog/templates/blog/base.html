@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Blog{% endblock %}</title>
+    <!-- our own css file from blog/static/blog/css/style.css -->
+    <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="{% url 'home' %}">My Blog</a>
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        Ch106 · django-extensions practice
+    </footer>
+</body>
+</html>

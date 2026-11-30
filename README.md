@@ -293,6 +293,17 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - `dumpdata` saves data to a JSON file and `loaddata` loads it back
   - careful with two of them: `flush` deletes all the data, and `migrate blog zero` removes the app's tables along with its data
 
+### django-extensions (Ch106)
+
+- **Ch106:** `django-extensions` is a package that adds a lot of extra `manage.py` commands. I installed it with `pip install django-extensions`, and in `INSTALLED_APPS` it's written with an underscore: `'django_extensions'`. To have something to try the commands on, there's a `blog` app with an `Author` model and a `Post` model (title, desc, publish date and a ForeignKey to the author), 8 dummy posts, and a home page that shows them, with a `base.html` and my own CSS file from the `static` folder. All the commands, with what each one does, are in [extension_commands.md](Ch106/extension_commands.md).
+  - `show_urls` lists every URL of the project with its view and its name (`--format table` shows it as a table)
+  - `shell_plus` is like `shell`, but it also imports tools like `Q`, `F`, `Count` and `timezone`, and `--print-sql` prints the SQL of every query
+  - `list_model_info --model blog.Post` shows the fields and methods of a model, and `notes` finds the `TODO` and `FIXME` comments in the code
+  - some commands write code for me: `admin_generator blog` and `describe_form blog.Post` print an `admin.py` and a form for my models, and `create_command` and `create_template_tags` make the files for my own `manage.py` command and template tags
+  - `runscript` runs a Python file from a `scripts` folder, as long as the file has a `run()` function
+  - not all of them work straight away: `runserver_plus` also needs Werkzeug, and a few only work with PostgreSQL. Some delete things: `reset_db` deletes the whole database, and `syncdata` deletes the rows that aren't in the file
+  - the posts already existed when I added the author, so the ForeignKey has `null=True`. Without it, `makemigrations` asks for a default author for the old posts
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
@@ -322,7 +333,7 @@ python manage.py runserver
 
 On macOS/Linux, activate with `source venv/bin/activate` instead.
 
-A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise` or `pillow`).
+A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow` or `django-extensions`).
 
 For the async chapters, run the server with Uvicorn instead, for example `uvicorn Ch75.asgi:application --reload`.
 
