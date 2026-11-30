@@ -304,6 +304,25 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - not all of them work straight away: `runserver_plus` also needs Werkzeug, and a few only work with PostgreSQL. Some delete things: `reset_db` deletes the whole database, and `syncdata` deletes the rows that aren't in the file
   - the posts already existed when I added the author, so the ForeignKey has `null=True`. Without it, `makemigrations` asks for a default author for the old posts
 
+### Django Faker (Ch107)
+
+- **Ch107:** Filling the database with fake data using the `Faker` package, so I don't have to type dummy posts by hand. I installed it with `pip install Faker`. It's a normal Python package, so it doesn't go in `INSTALLED_APPS`. There's a `blog` app with a `Post` model (title, desc, publish date) registered in admin, and I made 100 fake posts for it in the Django shell:
+
+  ```python
+  from faker import Faker
+  from blog.models import Post
+
+  faker = Faker('en_US')
+  for i in range(100):
+      Post.objects.create(title=faker.sentence(), desc=faker.paragraph())
+  ```
+  - `Faker('en_US')` makes the data in American English
+  - `faker.sentence()` makes each title and `faker.paragraph()` makes each description. There are many more, like `faker.name()` and `faker.email()`
+  - the sentences are random words, so they don't mean anything, but they're fine for testing
+  - I didn't give a publish date, so every post got the default, which is today's date
+  - the home page at `/` shows the number of posts and lists them in a Bootstrap table
+  - I added `django-extensions` here too, for `shell_plus`. `shell_plus --ipython` also needs IPython
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
@@ -333,7 +352,7 @@ python manage.py runserver
 
 On macOS/Linux, activate with `source venv/bin/activate` instead.
 
-A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow` or `django-extensions`).
+A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions` or `faker`).
 
 For the async chapters, run the server with Uvicorn instead, for example `uvicorn Ch75.asgi:application --reload`.
 
@@ -374,6 +393,7 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - The `'style'` of a log format has to match how the format is written: `{asctime}` needs `'{'` and `%(asctime)s` needs `'%'`.
 - Logging can't create folders. If the log file is in a folder that doesn't exist, the project won't start, so create it in `settings.py` (Ch103).
 - With more than one database, a plain `migrate` only creates the tables in `default`. The other databases need `--database=blog_db` and `--database=product_db`, or the page says `no such table: blog_post` (Ch104).
+- In the Django shell, the line inside a `for` loop needs 4 spaces too, or it says `IndentationError`. The loop also only runs after pressing Enter on an empty `...` line, so nothing is saved before that (Ch107).
 - In the earlier chapters I pushed `db.sqlite3` too. That was fine here because it only had practice data (dummy students and test users), but in a real project the database holds real users, so I stopped and added it to `.gitignore`. Do the same with `.env` files from day one.
 
 ## What I'm learning next
