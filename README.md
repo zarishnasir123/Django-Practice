@@ -264,7 +264,24 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - each handler has its own level. The terminal shows everything from `debug` up, but the file keeps only `warning` and above, so the file stays small
   - `propagate: False` stops the same line being printed twice
   - a format can be written in three styles: `{asctime}` with `'style': '{'`, `%(asctime)s` with `'style': '%'` (the percent way, which is Python's default) and `$asctime` with `'style': '$'`. I left all of them in the settings as comments, and also the long version with `levelname`, `name`, `lineno`, `asctime`, `pathname`, `module`, `funcName`, `filename` and `message`
-  - the log files live in a `logs` folder. `settings.py` creates it with `mkdir(exist_ok=True)`, and `*.log` is in `.gitignore`
+  - the log files live in a `logs` folder. `settings.py` creates it with `mkdir(exist_ok=True)`, and `logs/` and `*.log` are in `.gitignore`
+  - so the file doesn't grow forever, the `file` handler is a `RotatingFileHandler`: when `myapp.log` reaches about 1 MB it starts a new one, keeps 5 old ones (`myapp.log.1` to `myapp.log.5`) and deletes the oldest
+
+### Multiple databases (Ch104)
+
+- **Ch104:** One project that keeps its data in three databases. There's a `blog` app with a `Post` model (title, desc) and a `product` app with a `Product` model (name, price). Django's own tables (users, admin, sessions) stay in `db.sqlite3`, the posts go to `blog_db.sqlite3` and the products go to `product_db.sqlite3`.
+  - `DATABASES` in `settings.py` has three names: `default`, `blog_db` and `product_db`
+  - a **database router** (`Ch104/db_router.py`) picks the database for each app, so I don't have to write `.using('blog_db')` everywhere. `DATABASE_ROUTERS` in the settings switches it on
+  - the router has four methods: `db_for_read` (where to read from), `db_for_write` (where to save), `allow_relation` (may two objects be linked) and `allow_migrate` (which tables are created in which database). Returning `None` means "no opinion", and then Django uses `default`
+  - a row in one database can't point to a row in another, so `allow_relation` only allows links inside the same database
+  - `migrate` works on one database at a time, so after `makemigrations` I run it three times:
+
+    ```bash
+    python manage.py migrate
+    python manage.py migrate --database=blog_db
+    python manage.py migrate --database=product_db
+    ```
+  - the dummy data is 8 posts and 8 products, and `/blog/` and `/product/` show them in tables. The views just use `Post.objects.all()` and `Product.objects.all()`, and the router reads from the right database
 
 ## Small projects
 
@@ -335,6 +352,7 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - I left a value empty in `settings.py` (`'format' : ,`) and Pylance showed four errors, three of them saying `"{" was not closed`. The braces were fine. One missing value confused the rest, so fix the first strange line before counting brackets (Ch103).
 - The `'style'` of a log format has to match how the format is written: `{asctime}` needs `'{'` and `%(asctime)s` needs `'%'`.
 - Logging can't create folders. If the log file is in a folder that doesn't exist, the project won't start, so create it in `settings.py` (Ch103).
+- With more than one database, a plain `migrate` only creates the tables in `default`. The other databases need `--database=blog_db` and `--database=product_db`, or the page says `no such table: blog_post` (Ch104).
 - In the earlier chapters I pushed `db.sqlite3` too. That was fine here because it only had practice data (dummy students and test users), but in a real project the database holds real users, so I stopped and added it to `.gitignore`. Do the same with `.env` files from day one.
 
 ## What I'm learning next
