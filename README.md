@@ -1,18 +1,80 @@
 # Django Practice
 
-Hi, I'm Zarish. This repo is where I learned Django, one chapter at a time, from October to November 2026.
+Hi, I'm Zarish. This is the repo where I learned Django, one chapter at a time, from 6 October to 30 November 2026. I've finished it now: 110 chapters, starting from installing Django and ending with profiling requests with Django Silk, plus four small projects where I put things together.
 
 Every `ChNN` folder is a small separate project for one topic. I wrote the code, ran it, got errors, fixed them, and committed. So the code here is learner code: you'll find commented-out lines where I tried something one way and then another. I left them in on purpose, because that's how I understood things.
 
-If you're learning Django too, feel free to go through it in the same order. I've written some notes at the end that I wish someone had told me earlier.
+If you're learning Django too, you can follow it in the same order. Every chapter has a short note below about what I did in it, and at the end there's a list of mistakes I made that I wish someone had warned me about. A good way to practise with it: read a chapter's note, try to build the same thing yourself, and open my code when you get stuck.
+
+## What's in here
+
+I started with the basics (projects, apps, views, URLs and templates), then did models and the admin panel, forms, and authentication with my own user model, email activation and roles. After that came cookies, sessions and caching, signals and middleware, a lot of ORM queries and relationships, and async Django.
+
+The second half is mostly class-based views, including the whole login and roles part again with mixins and decorators. Then JSON responses and a small API used with `fetch`, making pages ask the database less, pagination, logging, more than one database, and some tools: `manage.py` commands, django-extensions, Faker, Django Debug Toolbar and Django Silk.
+
+Everything uses Python 3.13 and Django 6.1.
+
+## Where to look first
+
+If you don't want to go through all 110 folders, these show the most:
+
+- [BookReviewCBV](BookReviewCBV): a book library with class-based views. Add, edit and delete books with cover images, search and filters, messages, and a "recently viewed" list in the session.
+- [Ch42](Ch42): my first login system, with function views. My own user model that logs in with email, an activation link that expires after 15 minutes, password reset with an HTML email, and emails sent in the background.
+- [Ch89](Ch89): the same idea with class-based views, plus customers and sellers. Sellers only ever see and change their own products, and the permissions are given in code.
+- [Ch98](Ch98): a product page that adds, edits and deletes products without reloading, by talking to a JSON API with `fetch`.
+- [Ch100](Ch100): one page going from 18 database queries down to 2 with `select_related` and `prefetch_related`.
+- [Ch110](Ch110): Django Silk set up like on a real site: `DEBUG` off, WhiteNoise for static files, Silk pages only for staff, and its own database.
 
 ## How the folders work
 
-- Each chapter has its own project and its own virtual environment, so breaking one chapter never broke the others.
+- Each chapter has its own project and its own virtual environment, so breaking one chapter never broke the others. The virtual environments and databases aren't uploaded.
 - Chapters build on each other, so the order below is the order I'd recommend.
 - From Ch56 onwards I used the same 10 students (same names, cities and marks) in every database chapter, so it's easy to compare what each query returns.
 - The generic class-based view chapters (Ch80–Ch86) use a small `Student` model again (name plus roll, course, email or password), so the views are easy to compare.
-- `Bistro`, `BookReview`, `BookReviewCBV` and `underconst` are small projects where I put things together.
+- From Ch101 onwards most chapters use the same small `blog` app with a `Post` model (title, desc, publish date), so the topic of the chapter is the only new thing.
+- Some folders (Ch19, Ch38(b), Ch42–Ch45, Bistro and BookReview) have a `z_dev` folder. That's where I ran the Tailwind CLI (`npm install`, then `npm run build` or `npm run watch`). The finished CSS file is already in `static`, so you only need Node if you want to change the styles.
+- `Bistro`, `BookReview`, `BookReviewCBV` and `underconst` are the small projects. There's more about them after the chapter list.
+
+## How to run a chapter
+
+```bash
+cd Ch42
+python -m venv venv
+venv\Scripts\activate
+pip install django
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+On macOS/Linux, activate with `source venv/bin/activate` instead.
+
+Every chapter starts with an empty database, so add some data through admin (or the Django shell) to see something on the pages.
+
+Some chapters need one more package. If you get `ModuleNotFoundError`, it's one of these:
+
+- Ch17: `django-bootstrap5`
+- Ch18: `django-tailwind`
+- Ch38 and BookReviewCBV: `pillow` (for image uploads)
+- Ch38(b): `django-ckeditor-5`
+- Ch42–Ch45 and Ch87–Ch90: `python-dotenv`
+- Ch69: `daphne`
+- Ch70–Ch76 and Ch93: `uvicorn`, plus `httpx` for Ch71, and `httpx` and `requests` for Ch93
+- Ch74 and Ch110: `whitenoise`
+- Ch106 and Ch107: `django-extensions`, plus `Faker` for Ch107
+- Ch108: `django-debug-toolbar`
+- Ch109 and Ch110: `django-silk`
+- underconst: `python-decouple`
+
+Ch1, Ch2, Ch71 and Ch72 also have a `requirements.txt`.
+
+A few chapters need a bit more:
+
+- The async chapters run with Uvicorn instead of `runserver`, for example `uvicorn Ch75.asgi:application --reload`.
+- The email chapters (Ch42–Ch45 and Ch87–Ch90) send real emails if you put your own Gmail address and App Password in a `.env` file next to `manage.py` (`GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD`). Without it, the emails are printed in the terminal, so you can still copy the activation and reset links from there.
+- Ch104 and Ch110 keep their data in more than one database, so `migrate` has to run once for each. The commands are in their notes below.
+- Ch110 runs with `DEBUG = False`, so run `python manage.py collectstatic` before starting it.
+- underconst needs a `.env` file with `MAINTENANCE_BYPASS_KEY=` and any word you like, or its pages show an error.
 
 ## Chapter list
 
@@ -30,12 +92,13 @@ If you're learning Django too, feel free to go through it in the same order. I'v
 
 - **Ch11:** Moved from returning text to rendering HTML templates.
 - **Ch12:** Sent data from a view to a template with a context dictionary, and showed student details with variables, `{% for %}` and `{% if %}`.
-- **Ch13:** Static files: a `static` folder, `{% load static %}` and linking CSS and images.
+- **Ch13:** Static files: a `static` folder, `{% load static %}` and linking CSS, JavaScript and images.
 - **Ch14:** Template inheritance: one `base.html` with `{% block %}`, and other pages that `{% extends %}` it, so the navbar is written once.
 - **Ch15:** Inheritance again, this time with static files in the base template.
-- **Ch16–Ch17:** Added Bootstrap to the base template and styled pages with its classes.
-- **Ch18:** Tailwind CSS through a `theme` app.
-- **Ch19:** Tailwind with the Tailwind CLI, which builds a CSS file from only the classes I used.
+- **Ch16:** Bootstrap: I put its CSS and JS files in the `static` folder, linked them in the base template and styled the pages with its classes.
+- **Ch17:** Bootstrap again, this time with the `django-bootstrap5` package (`{% load django_bootstrap5 %}` and tags like `{% bootstrap_alert %}`).
+- **Ch18:** Tailwind CSS with the `django-tailwind` package, which adds a `theme` app and the `{% tailwind_css %}` tag.
+- **Ch19:** Tailwind with the Tailwind CLI instead (in a `z_dev` folder), which builds one CSS file from only the classes I used.
 - **Ch20:** Links with `{% url 'name' %}` instead of typing paths, so changing a URL doesn't break links.
 - **Ch21:** Splitting pages into small parts (like a navbar) and adding them with `{% include %}`.
 
@@ -56,12 +119,12 @@ If you're learning Django too, feel free to go through it in the same order. I'v
 - **Ch31:** Validation two ways: `clean_<field>()` for one field and `clean()` for checking fields together.
 - **Ch32:** Built-in validators and writing my own validator functions.
 - **Ch33:** Custom error messages and how errors are displayed.
-- **Ch34:** Saving form data to a `Student` model, then updating and deleting rows.
+- **Ch34:** Saving form data to a `Student` model. Then I changed a few lines in the same view to update a row (saving with an `id` that already exists changes that row) and to delete one.
 - **Ch35:** `ModelForm`, which builds the form from the model so I don't repeat the fields.
 - **Ch36:** ModelForm inheritance: one `Person` model, and `StudentRegistration` / `TeacherRegistration` forms that share fields.
 - **Ch37:** My own template filter (`iamToweare`) in `templatetags`, plus Django's built-in filters.
-- **Ch38:** A bigger form practice: a candidate profile with an image upload (`ImageField`, `MEDIA_URL`, `MEDIA_ROOT`) and a details page.
-- **Ch38(b):** CKEditor, a rich-text editor for a blog `Post` (bold, lists, images inside the text).
+- **Ch38:** A bigger form practice: a candidate profile with an image upload and a file upload (`ImageField`, `FileField`, `MEDIA_URL`, `MEDIA_ROOT`) and a details page.
+- **Ch38(b):** CKEditor 5 (the `django-ckeditor-5` package), a rich-text editor for a blog `Post` (bold, lists, images inside the text).
 - **Ch39:** Dynamic URLs: `<int:id>`, `<slug:subject>`, `<str:name>`, more than one value in one URL, and my own path converter for roll numbers like `2024-CS-001`.
 - **Ch40:** Messages framework: `messages.success` and `messages.error` after saving or deleting a student, every message level, and custom `MESSAGE_TAGS`.
 
@@ -106,7 +169,7 @@ All of these use the same 10 students, so you can compare results.
 - **Ch59:** `aggregate()` with `Avg`, `Sum`, `Min`, `Max`, `Count`, and `annotate()` to make a report per city.
 - **Ch60:** `Q` objects for OR (`|`), AND (`&`) and NOT (`~`), and building a search filter in a loop.
 - **Ch61:** Limiting results with slicing (`[:5]`, `[5:10]`) and why negative slicing isn't allowed.
-- **Ch62:** Model inheritance: an abstract `BaseModel` shared by `Student`, `Teacher` and `Contractor`, and multi-table inheritance.
+- **Ch62:** Model inheritance three ways: an abstract `BaseModel` shared by `Student`, `Teacher` and `Contractor`, multi-table inheritance (`Candidate` from `ExamCenter`), and a proxy model (`DiscountedProduct`) that uses the same table as `Product` with its own ordering.
 - **Ch63:** Model managers: renaming `objects` and writing a custom manager.
 
 ### Relationships (Ch64–Ch67)
@@ -116,14 +179,14 @@ All of these use the same 10 students, so you can compare results.
 - **Ch66:** Many to many: many users linked to many songs, and showing the users in admin.
 - **Ch67:** All three in one app (users, pages, posts, songs) with a page for each, and filters that go across models like `user__page__pcat` or `post__isnull`.
 
-### Other (Ch68)
+### Context processors (Ch68)
 
 - **Ch68:** Context processors: the site name, a cart count read from the session, and a "Hello, user" greeting available in every template without sending them from any view.
 
 ### Async Django (Ch69–Ch76)
 
 - **Ch69:** Running Django on ASGI with Daphne (added to `INSTALLED_APPS`, then `runserver` uses it).
-- **Ch70:** Running Django with Uvicorn: `uvicorn Ch70.asgi:application --reload`.
+- **Ch70:** Running Django with Uvicorn: `uvicorn Ch70.asgi:application --reload`. I also wrote my own `manage.py` command, `python manage.py runuvicorn`, that starts it for me.
 - **Ch71:** A sync view and an async view that both call an API 5 times. The sync one calls one by one; the async one calls all 5 together with `httpx` and `asyncio.gather`, and returns the time each took.
 - **Ch72:** `sync_to_async` (using the normal ORM from an async view) and `async_to_sync`, plus serving static files from `urls.py`.
 - **Ch73:** Fixing missing CSS on Uvicorn with `ASGIStaticFilesHandler` in `asgi.py`.
@@ -271,7 +334,7 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
 
 - **Ch104:** One project that keeps its data in three databases. There's a `blog` app with a `Post` model (title, desc) and a `product` app with a `Product` model (name, price). Django's own tables (users, admin, sessions) stay in `db.sqlite3`, the posts go to `blog_db.sqlite3` and the products go to `product_db.sqlite3`.
   - `DATABASES` in `settings.py` has three names: `default`, `blog_db` and `product_db`
-  - a **database router** (`Ch104/db_router.py`) picks the database for each app, so I don't have to write `.using('blog_db')` everywhere. `DATABASE_ROUTERS` in the settings switches it on
+  - a **database router** ([db_router.py](Ch104/Ch104/db_router.py)) picks the database for each app, so I don't have to write `.using('blog_db')` everywhere. `DATABASE_ROUTERS` in the settings switches it on
   - the router has four methods: `db_for_read` (where to read from), `db_for_write` (where to save), `allow_relation` (may two objects be linked) and `allow_migrate` (which tables are created in which database). Returning `None` means "no opinion", and then Django uses `default`
   - a row in one database can't point to a row in another, so `allow_relation` only allows links inside the same database
   - `migrate` works on one database at a time, so after `makemigrations` I run it three times:
@@ -390,8 +453,8 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
 
 ## Small projects
 
-- **Bistro:** a restaurant website with Tailwind CSS.
-- **BookReview:** books and reviews. You have to log in to write a review, and you can filter books by genre. I made it to practise everything up to the forms chapters.
+- **Bistro:** a one-page restaurant website. The home page is built from small component templates (navbar, hero, story, menu, about, contact and footer), styled with Tailwind CSS (built with the Tailwind CLI) and animated on scroll with GSAP and AOS.
+- **BookReview:** books and reviews with function-based views, made right after the forms chapters. You can search by title or author, filter by genre and minimum rating, and sort the list. You have to log in to write a review (one review per book), and only staff users can add, edit or delete books. Styled with Tailwind.
 - **BookReviewCBV:** the same book idea again, rebuilt with class-based views after Ch77–Ch79. It has a book library with:
   - list, detail, add, edit and delete pages, all class-based views built on `TemplateView` with `get_context_data()` (the delete page asks first, and only a POST really deletes)
   - **filters** on the list: search in the title or author (a `Q` object), genre, minimum rating and sorting. The choices are in the address (`/?genre=technology&min_rating=4`), and unknown values are ignored
@@ -399,35 +462,15 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - **messages** ("Book added", "Book deleted") stored in the session and shown as Bootstrap alerts, plus a "Recently viewed" list kept in the session
   - **RedirectView**: `/latest/` and `/random/` send you to a book, and the old `/books/` address redirects (301) to the list
   - a Bootstrap 5 design with star ratings, cards and icons, and Bootstrap classes added to the form fields from `forms.py`
-- **underconst:** a "site under construction" switch. Tick a box in admin and every visitor sees the maintenance page (done with middleware), while staff can still use the site. It can turn itself off at a set time.
+- **underconst:** a "site under construction" switch. Tick a box in admin and every visitor sees the maintenance page (done with middleware), while staff and the admin pages still work. The page shows a message and the date the site will be back, and admin doesn't accept a date that has already passed. A secret link (`/?u=<key>`) lets someone in without logging in. The key comes from a `.env` file (`MAINTENANCE_BYPASS_KEY`).
 
 I also made a separate project with what I learned here: **[Django QR Code Generator](https://github.com/zarishnasir123/Django-QR-Code-Generator)**.
-
-## How to run a chapter
-
-```bash
-cd Ch42
-python -m venv venv
-venv\Scripts\activate
-pip install django
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-On macOS/Linux, activate with `source venv/bin/activate` instead.
-
-A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions`, `faker`, `django-debug-toolbar` or `django-silk`).
-
-For the async chapters, run the server with Uvicorn instead, for example `uvicorn Ch75.asgi:application --reload`.
-
-The databases aren't in the repo anymore (older commits still have them, but those were only practice data), so every chapter starts empty. Add your own data through admin. The email chapters (Ch42–Ch45 and Ch87–Ch90) need your own Gmail address and App Password in a `.env` file (`GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD`). Without it, Ch87–Ch90 print the emails in the terminal.
 
 ## Mistakes I made (so you don't have to)
 
 - I deleted migration files after migrating, twice. Then Django said "no such column" because the database and the files didn't match anymore. If you change a model, just run `makemigrations` again.
 - Many of my errors were indentation. If a method or a `return` is one level out, it isn't inside the class or function anymore.
-- With many projects open in VS Code, auto-import sometimes picked a file from another chapter (`from Ch22 import student`). Check where the import comes from before pressing Enter.
+- With many projects open in VS Code, auto-import sometimes picked a file from another chapter (`from Ch22 import student`). Check where the import comes from before pressing Enter. It also adds imports nobody asked for: Ch62 still has `from weakref import proxy` and Ch70 has `from unittest.mock import Base`. They don't break anything, but they don't belong there.
 - In `urls.py`, `name='home'` needs quotes. Without quotes it's the view function, not a name.
 - Middleware runs top to bottom on the way in and bottom to top on the way out. If your middleware blocks pages, let `/admin/` through or you can't get back in to turn it off.
 - `runserver` serves CSS for you. Uvicorn and Daphne don't, so the admin looks broken until you fix static files (Ch73–Ch74). With `DEBUG = False`, `runserver` doesn't serve it either (Ch110).
@@ -464,6 +507,13 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - Pylance said `Import "silk.profiling.profiler" could not be resolved` although the code ran. VS Code was looking at another chapter's `venv`, so select this chapter's interpreter, or add its `site-packages` to `python.analysis.extraPaths` (Ch110).
 - In the earlier chapters I pushed `db.sqlite3` too. That was fine here because it only had practice data (dummy students and test users), but in a real project the database holds real users, so I stopped and added it to `.gitignore`. Do the same with `.env` files from day one.
 
-## What I'm learning next
+## What's next
 
-Redoing BookReviewCBV with the generic class-based views (`ListView`, `DetailView`, `CreateView`, `UpdateView` and `DeleteView`) to use even less code, Django REST Framework, testing, and deploying a project.
+That's the end of my Django chapters. I'm keeping this repo as my notes, because I can open any chapter and see how I did something. Next I want to:
+
+- redo BookReviewCBV with the generic class-based views (`ListView`, `DetailView`, `CreateView`, `UpdateView` and `DeleteView`) to use even less code
+- learn Django REST Framework
+- learn testing
+- deploy a project so it's online
+
+If you're learning Django too, feel free to use anything here. Good luck!
