@@ -323,6 +323,30 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - the home page at `/` shows the number of posts and lists them in a Bootstrap table
   - I added `django-extensions` here too, for `shell_plus`. `shell_plus --ipython` also needs IPython
 
+### Django Debug Toolbar (Ch108)
+
+- **Ch108:** `django-debug-toolbar` adds a side panel to my pages in the browser that shows what happened while each page loaded. To try it on, there's a `blog` app with a `Post` model (title, desc, publish date) registered in admin, 8 dummy posts, and a home page at `/` that shows them in a Bootstrap table. This is how I set up the toolbar:
+  - `pip install django-debug-toolbar`
+  - add `"debug_toolbar"` to `INSTALLED_APPS`. It's installed with hyphens but written `debug_toolbar` in the code
+  - add `"debug_toolbar.middleware.DebugToolbarMiddleware"` near the top of `MIDDLEWARE`
+  - add `INTERNAL_IPS = ["127.0.0.1"]`, because the toolbar only shows to the addresses in this list
+  - add its URLs in `urls.py`, only when `DEBUG` is on:
+
+    ```python
+    if settings.DEBUG:
+        urlpatterns += [
+            path("__debug__/", include("debug_toolbar.urls")),
+        ]
+    ```
+
+    The docs now also have a shorter way that does the same: `urlpatterns = [...] + debug_toolbar_urls()`, imported from `debug_toolbar.toolbar`
+- What I can see with it:
+  - **SQL** shows every query the page ran, how long each one took and which ones were repeated. My home page needs just one query
+  - **Templates** shows which templates were used and the data sent to them
+  - **Request** shows the view that ran, with the GET, POST, cookie and session data
+  - **Time**, **Settings** and **Static files** show how long the page took, the project's settings and the static files
+- The toolbar only appears while `DEBUG = True`, on HTML pages that have a closing `</body>` tag
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
@@ -352,7 +376,7 @@ python manage.py runserver
 
 On macOS/Linux, activate with `source venv/bin/activate` instead.
 
-A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions` or `faker`).
+A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions`, `faker` or `django-debug-toolbar`).
 
 For the async chapters, run the server with Uvicorn instead, for example `uvicorn Ch75.asgi:application --reload`.
 
@@ -394,6 +418,7 @@ The databases aren't in the repo anymore (older commits still have them, but tho
 - Logging can't create folders. If the log file is in a folder that doesn't exist, the project won't start, so create it in `settings.py` (Ch103).
 - With more than one database, a plain `migrate` only creates the tables in `default`. The other databases need `--database=blog_db` and `--database=product_db`, or the page says `no such table: blog_post` (Ch104).
 - In the Django shell, the line inside a `for` loop needs 4 spaces too, or it says `IndentationError`. The loop also only runs after pressing Enter on an empty `...` line, so nothing is saved before that (Ch107).
+- I pasted the debug toolbar's `urls.py` snippet over my own. The `# Existing URLs` line in it only stands for the URLs you already have, so I lost the `admin/` path and `/admin/` showed "Page not found" (Ch108).
 - In the earlier chapters I pushed `db.sqlite3` too. That was fine here because it only had practice data (dummy students and test users), but in a real project the database holds real users, so I stopped and added it to `.gitignore`. Do the same with `.env` files from day one.
 
 ## What I'm learning next
