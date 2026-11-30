@@ -347,6 +347,26 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
   - **Time**, **Settings** and **Static files** show how long the page took, the project's settings and the static files
 - The toolbar only appears while `DEBUG = True`, on HTML pages that have a closing `</body>` tag
 
+### Django Silk (Ch109)
+
+- **Ch109:** `django-silk` records every request to my site and shows it on its own page at `/silk/`. To try it on, there's a `blog` app with a `Post` model (title, desc, publish date) registered in admin, 8 dummy posts, and a home page at `/` that shows them in a Bootstrap table. This is how I set up Silk:
+  - `pip install django-silk`
+  - add `'silk'` to `INSTALLED_APPS`. It's installed as `django-silk` but written `silk` in the code
+  - add `'silk.middleware.SilkyMiddleware'` to `MIDDLEWARE`. Mine is right after `SecurityMiddleware`, because Silk misses a request if a middleware above it answers without passing the request on
+  - add its URL in `urls.py`:
+
+    ```python
+    path('silk/', include('silk.urls', namespace='silk')),
+    ```
+  - run `python manage.py migrate`, because Silk saves its records in the database
+- What I can see at `/silk/`:
+  - each request with the time it took, the number of queries and the time spent on them
+  - clicking a request shows its headers and body, and every SQL query with how long it took and where in the code it came from
+  - my home page runs just one query, on the `blog_post` table
+- The debug toolbar (Ch108) is a panel on the page I'm looking at. Silk saves the requests, so I can go back to old ones even after restarting the server, and it records JSON responses too
+- Silk can also time my own functions with the `@silk_profile()` decorator
+- Anyone can open `/silk/` by default, so keep it for development, or turn on `SILKY_AUTHENTICATION` and `SILKY_AUTHORISATION`. `python manage.py silk_clear_request_log` deletes the saved records
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
@@ -376,7 +396,7 @@ python manage.py runserver
 
 On macOS/Linux, activate with `source venv/bin/activate` instead.
 
-A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions`, `faker` or `django-debug-toolbar`).
+A few chapters have a `requirements.txt`. Later chapters need an extra package; if you get `ModuleNotFoundError`, install the missing one (for example `python-decouple`, `python-dotenv`, `uvicorn`, `daphne`, `httpx`, `requests`, `whitenoise`, `pillow`, `django-extensions`, `faker`, `django-debug-toolbar` or `django-silk`).
 
 For the async chapters, run the server with Uvicorn instead, for example `uvicorn Ch75.asgi:application --reload`.
 
