@@ -283,6 +283,16 @@ Showing a long list a few rows at a time, with a `blog` app, a `Post` model (tit
     ```
   - the dummy data is 8 posts and 8 products, and `/blog/` and `/product/` show them in tables. The views just use `Post.objects.all()` and `Product.objects.all()`, and the router reads from the right database
 
+### Useful Django commands (Ch105)
+
+- **Ch105:** The commands that come with Django, run with `python manage.py ...`. There's a `blog` app with a `Post` model (title, desc, publish date) registered in admin, so there is something to try them on. All of them, with what each one does, are written in [commands.md](Ch105/commands.md).
+  - `startapp`, `runserver` and `check`: make an app, start the server, and look for mistakes without starting it
+  - `makemigrations`, `migrate`, `showmigrations` and `sqlmigrate` for the database tables. `sqlmigrate blog 0001` shows the SQL without running it
+  - `createsuperuser` and `changepassword` for admin logins
+  - `shell` opens Python with Django ready, and the models are already imported
+  - `dumpdata` saves data to a JSON file and `loaddata` loads it back
+  - careful with two of them: `flush` deletes all the data, and `migrate blog zero` removes the app's tables along with its data
+
 ## Small projects
 
 - **Bistro:** a restaurant website with Tailwind CSS.
